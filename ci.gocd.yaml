@@ -1,45 +1,36 @@
+# Agent needs: git, Node.js 20, npm, Docker (run "sudo -u go docker login" once on the agent)
 format_version: 10
-
 pipelines:
   car-project-ci:
     group: car-project
-
+    environment_variables:
+      DOCKER_USERNAME: CHANGE_ME   # your Docker Hub username
     materials:
       github:
         git: https://github.com/puttamoses/car-project-microservices.git
         branch: main
-
     stages:
-      - python-build:
-          jobs:
-            build:
-              tasks:
-                - exec:
-                    command: bash
-                    arguments:
-                      - -c
-                      - |
-                        set -e
-                        python3 -m venv venv
-                        source venv/bin/activate
-
       - unit-test:
           jobs:
-            test:
+            backend:
               tasks:
                 - exec:
                     command: bash
-                    arguments:
-                      - -c
-                      - |
-                        set -e
-                        python3 -m venv venv
-                        source venv/bin/activate
-                        pip install -r requirements.txt
-                        pip install pytest
-                        pytest
-
+                    arguments: ["-c", "cd car-backend && npm install && npm test -- --ci"]
+            frontend:
+              tasks:
+                - exec:
+                    command: bash
+                    arguments: ["-c", "cd car-frontend && npm install && CI=true npm test"]
+      - build:
+          jobs:
+            frontend-build:
+              tasks:
+                - exec:
+                    command: bash
+                    arguments: ["-c", "cd car-frontend && npm install && npm run build"]
       - docker-build-push:
+          approval: manual
           jobs:
             docker:
               tasks:
@@ -49,12 +40,8 @@ pipelines:
                       - -c
                       - |
                         set -e
-
-                        echo "$DOCKER_PASSWORD" | docker login \
-                          -u "$DOCKER_USERNAME" --password-stdin
-
-                        docker build -t "$DOCKER_USERNAME/car-project:latest" .
-
-                        docker push "$DOCKER_USERNAME/car-project:latest"
-
-                        docker logout
+                        (cd car-backend && npm install --package-lock-only)
+                        for app in backend frontend; do
+                          docker build -t "$DOCKER_USERNAME/car-$app:$GO_PIPELINE_LABEL" car-$app
+                          docker push "$DOCKER_USERNAME/car-$app:$GO_PIPELINE_LABEL"
+                        done
