@@ -6,7 +6,7 @@ class AppTest(unittest.TestCase):
         self.assertEqual(respond("/health")[2], b"ok")
 
     def test_page(self):
-        self.assertIn(b"Santa Spin", respond("/")[2])
+        self.assertIn(b"Christmas Wishes", respond("/")[2])
         self.assertEqual(respond("/nope")[0], 404)
 
 if __name__ == "__main__":

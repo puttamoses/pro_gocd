@@ -1,30 +1,36 @@
-<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Santa Spin</title>
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Christmas Wishes</title>
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;font-family:system-ui,sans-serif;text-align:center;color:#faf6ee;background:radial-gradient(circle at top,#1d5c46,#08211a 70%)}
-main{width:min(600px,100%)}h1{font:400 2.6rem Georgia,serif;color:#e8c372;margin:0}
-.card{background:#faf6ee;color:#10352a;border-radius:24px;padding:28px;margin:18px 0;border-top:8px solid #b3202f;box-shadow:0 20px 50px #0007}
-#name{font:700 2rem Georgia,serif;color:#b3202f;min-height:2.6rem}
-textarea{width:100%;height:130px;border-radius:16px;padding:12px;font:inherit}
-button{margin:6px;padding:14px 28px;border:0;border-radius:30px;background:#e8c372;color:#10352a;font-weight:700;font-size:1rem;cursor:pointer}button:disabled{opacity:.5}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:24px 16px;font-family:system-ui,sans-serif;text-align:center;color:#faf6ee;background:radial-gradient(circle at top,#1d5c46,#08211a 70%)}
+main{max-width:720px;margin:auto}h1{font:400 clamp(2rem,7vw,3rem) Georgia,serif;color:#e8c372;margin:0}
+.card{background:#faf6ee;color:#10352a;border-radius:24px;padding:26px;margin:22px 0;border-top:8px solid #b3202f;box-shadow:0 20px 50px #0007}
+h2{font:700 1.7rem Georgia,serif;color:#b3202f;margin:0 0 10px}
+#names{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+button{padding:14px;border:1px solid #e8c372;border-radius:30px;background:none;color:#faf6ee;font-size:1rem;cursor:pointer}
+button:hover,button.on{background:#e8c372;color:#10352a;font-weight:700}
 </style>
-<main><h1>🎅 Santa Spin</h1><p>One spin, one teammate, one challenge</p>
-<div class=card><div id=name>Ready?</div><p id=task>Add your team below, then spin.</p></div>
-<button id=spin>Spin</button><button id=reset>New round</button>
-<p><textarea id=team placeholder="One name per line"></textarea></p><p id=left></p></main>
+<main><h1>🎄 Merry Christmas, Team! 🎄</h1><p>Tap your name for your wish and a joke</p>
+<div class=card aria-live=polite><h2 id=wish>Wishing you joy and peace 🌟</h2><p id=joke>May your holidays be bright and your builds be green.</p></div>
+<div id=names></div></main>
 <script>
+const team={
+"Moses":"Why did the developer's Christmas lights stop? One bulb threw an exception.",
+"Anand":"What do snowmen eat for breakfast? Frosted flakes.",
+"Annappa":"Why was the Christmas tree bad at knitting? It kept dropping its needles.",
+"Gautam":"What do you call Santa when he stops moving? Santa Pause.",
+"Gopala Krishna":"Why did Santa's pipeline fail? He checked the list twice but never tested it.",
+"Karthik":"What do elves learn at school? The elf-abet.",
+"Naveen":"Why did the turkey join the band? It already had drumsticks.",
+"Manikanta":"What is a reindeer's favourite stage? Deploy, because it loves to ship sleighs.",
+"Prakash":"How does a snowman get around? By icicle.",
+"Prashanth":"Why is Santa good at Git? He knows every branch of the Christmas tree.",
+"Ravi Kumar":"What do you call an elf who sings? A wrapper.",
+"Ravi Teja":"Why did the Christmas cake see a doctor? It felt crumby.",
+"Venkatesh":"What kind of music do elves like? Wrap music.",
+"Vikrant":"Why don't snowmen argue? They just chill.",
+"Vinod":"What did one bauble say to the other? I like hanging with you."};
 const $=id=>document.getElementById(id);
-const tasks=['Sing one line of a carol 🎶','Share your best Christmas memory 🎄','Give a teammate a genuine compliment 🎁','Do your best Santa laugh 🎅','Act like a reindeer for 10 seconds 🦌','Tell a clean joke 😄','Name 5 Christmas things in 10 seconds ⏱️','Thank someone who helped you this year ⭐'];
-let done=[];
-const pick=a=>a[Math.floor(Math.random()*a.length)];
-const names=()=>[...new Set($('team').value.split('\n').map(n=>n.trim()).filter(Boolean))];
-try{$('team').value=localStorage.getItem('team')||''}catch(e){}
-$('team').oninput=()=>{try{localStorage.setItem('team',$('team').value)}catch(e){}};
-$('reset').onclick=()=>{done=[];$('name').textContent='Ready?';$('task').textContent='New round. Spin!';$('left').textContent=''};
-$('spin').onclick=()=>{
- const left=names().filter(n=>!done.includes(n));
- if(!left.length){$('task').textContent=names().length?'Everyone had a turn. Start a new round.':'Add at least one name.';return}
- $('spin').disabled=$('reset').disabled=true;$('task').textContent='Spinning...';let t=0;
- const timer=setInterval(()=>{$('name').textContent=pick(left);if(++t>20){clearInterval(timer);const who=pick(left);done.push(who);
-  $('name').textContent=who;$('task').textContent=pick(tasks);$('left').textContent=(left.length-1)+' still to go';$('spin').disabled=$('reset').disabled=false}},90);
-};
+for(const [name,joke] of Object.entries(team)){
+ const b=document.createElement('button');b.textContent=name;$('names').append(b);
+ b.onclick=()=>{document.querySelector('.on')?.classList.remove('on');b.className='on';$('wish').textContent=`Merry Christmas, ${name}! 🎅`;$('joke').textContent=joke+' 😄';scrollTo({top:0,behavior:'smooth'})};
+}
 </script>
