@@ -7,38 +7,21 @@ from bikes import catalogue
 from billing import OFFERS, bill
 
 STYLE = """<style>
-:root{--red:#b3121f;--green:#0f5c3f;--dark:#08251c;--gold:#f2c14e;--paper:#fffdf8}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--dark);color:#1c2420}
-nav{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:16px;align-items:center;padding:12px 24px;background:var(--red);border-bottom:4px solid var(--gold)}
-nav a{color:#fff;text-decoration:none;font-weight:600}nav .logo{font:700 1.5rem Georgia,serif;margin-right:auto}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#f4f5f8;color:#2a2a35}
+nav{display:flex;gap:20px;align-items:center;padding:14px 24px;background:#fff;box-shadow:0 1px 6px #0002}
+nav a{color:#2a2a35;text-decoration:none;font-weight:600}nav .logo{color:#d9232d;font-size:1.4rem;margin-right:auto}
 main{max-width:1150px;margin:auto;padding:20px}
-.hero{text-align:center;color:#fff;padding:36px 16px;border-radius:20px;margin-bottom:20px;background:radial-gradient(#ffffff66 2px,transparent 3px) 0 0/48px 48px,linear-gradient(135deg,var(--green),#7a0c15)}
-.hero h1{font:700 clamp(1.8rem,5vw,3rem) Georgia,serif;margin:0;color:var(--gold)}
-h2,.count{color:var(--gold)}
-.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));margin-bottom:20px}
-.card{background:var(--paper);border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:0 6px 18px #0005}
-.grid .card{margin:0;transition:transform .2s}.grid .card:hover{transform:translateY(-6px)}
-.tag{font-size:.75rem;font-weight:700;background:#e5f2ea;color:var(--green);padding:4px 10px;border-radius:20px}
-h3{margin:12px 0 4px}.price{font-size:1.5rem;font-weight:800;color:var(--red);margin:0 0 8px}
-ul.spec{list-style:none;padding:0;color:#55615a;line-height:1.8}
-.btn,button{display:inline-block;border:0;border-radius:10px;padding:10px 18px;background:var(--green);color:#fff;font-weight:600;text-decoration:none;cursor:pointer}
-input,select{padding:10px;margin:4px;border:1px solid #c8cfc9;border-radius:10px;max-width:100%}
-.flip{height:170px;perspective:800px;cursor:pointer}
-.flip div{position:relative;height:100%;transform-style:preserve-3d;transition:transform .6s}
-.flip:hover div,.flip:focus div{transform:rotateY(180deg)}
-.flip section{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14px;border-radius:16px;border:3px dashed var(--gold);backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--red);color:#fff;font-size:1.2rem}
-.flip section+section{transform:rotateY(180deg);background:var(--paper);color:var(--green)}
+.hero{text-align:center;padding:44px 16px;border-radius:14px;color:#fff;background:linear-gradient(120deg,#16324f,#7d1622)}
+.hero h1{margin:0 0 18px}.hero input{width:min(520px,100%)}
+.chips a{display:inline-block;background:#fff;border:1px solid #dde;border-radius:8px;padding:10px 16px;margin:4px;text-decoration:none;color:#2a2a35;font-weight:600}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.card{background:#fff;border:1px solid #e5e6ec;border-radius:12px;padding:18px;margin-bottom:16px}
+.grid .card{margin:0}.grid .card:hover{box-shadow:0 8px 20px #0002}
+.tag{font-size:.8rem;color:#82888f}h3{margin:6px 0}.price{font-size:1.35rem;font-weight:800;margin:6px 0}small{color:#82888f}
+.btn,button{display:inline-block;background:#fff;color:#d9232d;border:1px solid #d9232d;border-radius:6px;padding:10px 18px;font-weight:700;text-decoration:none;cursor:pointer}
+button{background:#d9232d;color:#fff}input,select{padding:11px;margin:4px;border:1px solid #ccd;border-radius:6px;max-width:100%}
+.offer{background:#fff8e6;border:1px solid #f2d27a;border-radius:10px;padding:12px;margin:16px 0}
 </style>"""
-
-CARDS = [("🎄", "Festival Gift", "10% off any bike", "FEST10"),
-         ("🎓", "Student Gift", "5% off for students", "STUDENT5"),
-         ("🛷", "Santa's Fleet", "15% off on 3 or more", "FLEET15")]
-
-def flashcards():
-    return "<h2>🎅 Christmas offers: hover or tap a card</h2><div class=grid>" + "".join(
-        f"<div class=flip tabindex=0><div><section><big>{icon}</big><b>{title}</b></section>"
-        f"<section>{text}<p>Use code <b>{code}</b></p></section></div></div>"
-        for icon, title, text, code in CARDS) + "</div>"
 
 def find(value):
     return next((b for b in catalogue() if str(b["id"]) == str(value)), None)
@@ -57,19 +40,24 @@ def select(name, items, chosen=""):
     return f"<select name={name}>{opts}</select>"
 
 def specs(b):
-    return (f"<span class=tag>{b['category']}</span><h3>🏍️ {b['name']}</h3><p class=price>₹{b['price']:,}</p>"
-            f"<ul class=spec><li>⚙️ {b['engine']}<li>⛽ {b['mileage']}<li>🛑 {b['brakes']}</ul>")
+    note = "Approx." if b["approx"] else "Avg."
+    return (f"<span class=tag>{b['category']} · {b['engine']}</span><h3>{b['name']}</h3>"
+            f"<p class=price>₹{b['price']:,}</p><p><small>{note} ex-showroom price</small></p>")
 
 def home(q):
-    cats = [("", "All types")] + [(c, c) for c in dict.fromkeys(b["category"] for b in catalogue())]
-    budgets = [("", "Any budget")] + [(n, f"Under ₹{n:,}") for n in (100000, 200000, 300000)]
+    brands = list(dict.fromkeys(b["category"] for b in catalogue()))
+    cats = [("", "All brands")] + [(c, c) for c in brands]
+    budgets = [("", "Any budget")] + [(n, f"Under ₹{n:,}") for n in (80000, 100000, 150000, 200000)]
     found = search(q.get("q", ""), q.get("category", ""), q.get("budget", ""))
-    cards = "".join(f"<div class=card>{specs(b)}<a class=btn href='/bike?id={b['id']}'>View, EMI &amp; bill</a></div>" for b in found)
-    hero = ("<div class=hero><h1>🎄 Ride into Christmas 🎄</h1>"
-            "<p>50 bikes, festive offers and instant billing</p></div>") + flashcards()
-    return (hero + f"<form class=card id=bikes><input name=q placeholder='Search bike' value='{escape(q.get('q', ''))}'>"
+    cards = "".join(f"<div class=card>{specs(b)}<a class=btn href='/bike?id={b['id']}'>Check offers &amp; EMI</a></div>" for b in found)
+    chips = "".join(f"<a href='/?category={c.replace(' ', '+')}'>{c}</a>" for c in brands)
+    return ("<form class=hero><h1>Find the right bike</h1>"
+            f"<input name=q placeholder='Search e.g. TVS Apache RTR 160' value='{escape(q.get('q', ''))}'><br>"
             f"{select('category', cats, q.get('category', ''))}{select('budget', budgets, q.get('budget', ''))}"
-            f"<button>Search</button></form><p class=count>❄️ {len(found)} bikes</p><div class=grid>{cards}</div>")
+            "<button>Search</button></form>"
+            "<div class=offer>🎄 <b>Christmas demo offers:</b> FEST10 (10% off) · STUDENT5 (5% off) · FLEET15 (15% off on 3+)</div>"
+            f"<h2>Browse by brand</h2><div class=chips>{chips}</div>"
+            f"<h2>{len(found)} bikes and scooters</h2><div class=grid>{cards}</div>")
 
 def detail(q):
     bike = find(q.get("id"))
@@ -85,7 +73,7 @@ def detail(q):
         if not (0 <= down < b["total"] and 6 <= months <= 60):
             raise ValueError("Check down payment and months (6 to 60)")
         result = (f"Subtotal: ₹{b['subtotal']:,.2f}<br>Discount: ₹{b['discount']:,.2f}<br>"
-                  f"GST {b['gst_percent']}%: ₹{b['gst']:,.2f}<br><b>Total: ₹{b['total']:,.2f}</b>"
+                  f"Includes GST {b['gst_percent']}%: ₹{b['gst']:,.2f}<br><b>Total: ₹{b['total']:,.2f}</b>"
                   f"<p>EMI: ₹{emi(b['total'] - down, months):,.2f} x {months} months at 10% a year</p>")
     except ValueError as e:
         result = escape(str(e))
@@ -99,7 +87,7 @@ def detail(q):
 
 def compare(q):
     items = [(b["id"], b["name"]) for b in catalogue()]
-    a, b = q.get("a", "1"), q.get("b", "11")
+    a, b = q.get("a", "1"), q.get("b", "7")
     cards = "".join(f"<div class=card>{specs(x)}</div>" for x in (find(a), find(b)) if x)
     return (f"<form class=card action=/compare>{select('a', items, a)}{select('b', items, b)}"
             f"<button>Compare</button></form><div class=grid>{cards}</div>")
@@ -108,8 +96,8 @@ def page(query="", path="/"):
     q = {k: v[0] for k, v in parse_qs(query).items()}
     body = {"/bike": detail, "/compare": compare}.get(path, home)(q)
     return ("<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
-            f"<title>Moses Bike</title>{STYLE}<nav><a class=logo href=/>🎄 Moses Bike</a>"
-            "<a href=/#bikes>Bikes</a><a href=/compare>Compare</a></nav>"
+            f"<title>Moses Bike</title>{STYLE}<nav><a class=logo href=/>Moses Bike</a>"
+            "<a href=/>Bikes</a><a href=/compare>Compare</a></nav>"
             f"<main>{body}</main>")
 
 class Handler(BaseHTTPRequestHandler):

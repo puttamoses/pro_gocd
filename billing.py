@@ -7,7 +7,7 @@ OFFERS = {"": ("No offer", 0, 1),
           "FLEET15": ("15% off on 3 or more bikes", 15, 3)}
 
 def gst_rate(bike):
-    if bike["category"] == "Electric":
+    if bike["cc"] == 0:
         return 5
     return 18 if bike["cc"] <= 350 else 40
 
@@ -25,7 +25,7 @@ def bill(bike_id, qty=1, code=""):
         raise ValueError(f"{code} needs at least {minimum} bikes")
     subtotal = bike["price"] * qty
     discount = round(subtotal * percent / 100, 2)
-    gst = round((subtotal - discount) * gst_rate(bike) / 100, 2)
+    gst = round((subtotal - discount) * gst_rate(bike) / (100 + gst_rate(bike)), 2)
     return {"bike": bike["name"], "qty": qty, "subtotal": subtotal,
             "discount": discount, "gst_percent": gst_rate(bike), "gst": gst,
-            "total": round(subtotal - discount + gst, 2)}
+            "total": round(subtotal - discount, 2)}
