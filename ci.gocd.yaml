@@ -1,0 +1,61 @@
+format_version: 10
+
+pipelines:
+  car-project-ci:
+    group: car-project
+
+    materials:
+      github:
+        git: https://github.com/puttamoses/car-project-microservices.git
+        branch: main
+
+    stages:
+      - python-build:
+          jobs:
+            build:
+              tasks:
+                - exec:
+                    command: bash
+                    arguments:
+                      - -c
+                      - |
+                        set -e
+                        python3 -m venv venv
+                        source venv/bin/activate
+                        pip install -r requirements.txt
+
+      - unit-test:
+          jobs:
+            test:
+              tasks:
+                - exec:
+                    command: bash
+                    arguments:
+                      - -c
+                      - |
+                        set -e
+                        python3 -m venv venv
+                        source venv/bin/activate
+                        pip install -r requirements.txt
+                        pip install pytest
+                        pytest
+
+      - docker-build-push:
+          jobs:
+            docker:
+              tasks:
+                - exec:
+                    command: bash
+                    arguments:
+                      - -c
+                      - |
+                        set -e
+
+                        echo "$DOCKER_PASSWORD" | docker login \
+                          -u "$DOCKER_USERNAME" --password-stdin
+
+                        docker build -t "$DOCKER_USERNAME/car-project:latest" .
+
+                        docker push "$DOCKER_USERNAME/car-project:latest"
+
+                        docker logout
