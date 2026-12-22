@@ -1,6 +1,5 @@
-# Christmas Wishes
+# Car project pipeline
 
-Python 3 web app. Test: `python3 -m unittest` | Run: `python3 app.py` (port 8000)
+GoCD pipeline (ci.gocd.yaml) for https://github.com/puttamoses/car-project-microservices
 
-GoCD: test -> build -> deploy (manual, health check and rollback). The agent needs python3 and curl.
-The bike app is kept on the `moses-bikes` branch.
+Agent needs git, Node.js 20, npm and Docker. Set DOCKER_USERNAME and run "sudo -u go docker login" before the push stage.
