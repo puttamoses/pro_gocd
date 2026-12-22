@@ -26,16 +26,3 @@ pipelines:
                 - build:
                     source: dist/app.tar.gz
                     destination: dist
-      - deploy:
-          approval: manual
-          jobs:
-            local-deploy:
-              tasks:
-                - fetch:
-                    stage: build
-                    job: package
-                    source: dist/app.tar.gz
-                    is_file: true
-                - exec:
-                    command: sh
-                    arguments: ["deploy.sh"]
