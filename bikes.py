@@ -14,7 +14,7 @@ def catalogue():
             ev = cat == "Electric"
             engine = cc + ccs * i
             bikes.append({
-                "id": c * 10 + i + 1, "name": f"Moses {name} {cat}", "category": cat,
+                "id": c * 10 + i + 1, "name": f"{name} {cat}", "category": cat,
                 "engine": f"{3 + i // 3} kW motor" if ev else f"{engine} cc",
                 "cc": engine, "price": price + ps * i,
                 "mileage": f"{eff + 6 * i} km range" if ev else f"{eff - i} km/l",

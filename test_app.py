@@ -22,7 +22,7 @@ class BikeTest(unittest.TestCase):
 
     def test_page(self):
         self.assertIn("Total:", page("id=1", "/bike"))
-        self.assertIn("Moses Falcon", page("a=1&b=11", "/compare"))
+        self.assertIn("Falcon Commuter", page("a=1&b=11", "/compare"))
 
     def test_non_numeric_input(self):
         self.assertIn("50 bikes", page("budget=%C2%B2"))

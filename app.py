@@ -1,3 +1,4 @@
+import os
 import sys
 from html import escape
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -5,11 +6,21 @@ from urllib.parse import parse_qs, urlparse
 from bikes import catalogue
 from billing import OFFERS, bill
 
-STYLE = ("<style>body{font-family:sans-serif;margin:0;background:#f3f4f6;color:#111}"
-         "header{background:#c62828;padding:14px}header a{color:#fff;margin-right:16px;text-decoration:none}"
-         "main{padding:14px}.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}"
-         ".card{background:#fff;border-radius:8px;padding:14px;margin-bottom:12px}"
-         "input,select,button{padding:8px;margin:4px 4px 4px 0}button{background:#c62828;color:#fff;border:0}</style>")
+STYLE = """<style>
+body{font-family:Georgia,serif;margin:0;color:#1f2a1f;min-height:100vh;background-color:#0b3d2e;
+background-image:radial-gradient(#ffffff55 2px,transparent 3px),radial-gradient(#ffffff33 1px,transparent 2px);
+background-size:90px 90px,50px 50px}
+header{background:#b3121f;padding:18px;text-align:center;border-bottom:6px solid #f2c14e}
+header a{color:#fff;margin:0 12px;text-decoration:none}
+header b{display:block;font-size:2em;color:#ffe29a;margin-bottom:6px}
+main{padding:16px;max-width:1100px;margin:auto}
+.count{color:#ffe29a;font-weight:bold}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.card{background:#fffaf0;border-radius:14px;border-top:6px solid #b3121f;padding:16px;margin-bottom:16px;box-shadow:0 4px 12px #0006}
+.card h3{color:#0b6b3a;margin:0 0 8px}.card b{color:#b3121f;font-size:1.3em}
+.card a,button{display:inline-block;background:#0b6b3a;color:#fff;border:0;border-radius:20px;padding:9px 16px;text-decoration:none;cursor:pointer}
+input,select{padding:8px;margin:4px 4px 4px 0;border:1px solid #c9a44c;border-radius:8px}
+</style>"""
 
 def find(value):
     return next((b for b in catalogue() if str(b["id"]) == str(value)), None)
@@ -37,7 +48,7 @@ def home(q):
     cards = "".join(f"<div class=card>{specs(b)}<a href='/bike?id={b['id']}'>View, EMI &amp; bill</a></div>" for b in found)
     return (f"<form class=card><input name=q placeholder='Search bike' value='{escape(q.get('q', ''))}'>"
             f"{select('category', cats, q.get('category', ''))}{select('budget', budgets, q.get('budget', ''))}"
-            f"<button>Search</button></form><p>{len(found)} bikes</p><div class=grid>{cards}</div>")
+            f"<button>Search</button></form><p class=count>❄️ {len(found)} bikes</p><div class=grid>{cards}</div>")
 
 def detail(q):
     bike = find(q.get("id"))
@@ -76,8 +87,8 @@ def page(query="", path="/"):
     q = {k: v[0] for k, v in parse_qs(query).items()}
     body = {"/bike": detail, "/compare": compare}.get(path, home)(q)
     return ("<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width'>"
-            f"<title>Moses Bikes</title>{STYLE}<header><a href=/><b>Moses Bikes</b></a>"
-            f"<a href=/compare>Compare</a></header><main>{body}</main>")
+            f"<title>Moses Bike</title>{STYLE}<header><b>🎄 Moses Bike 🎅</b><a href=/>🏍️ Bikes</a>"
+            f"<a href=/compare>🎁 Compare</a></header><main>{body}</main>")
 
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
@@ -90,7 +101,8 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     if "--check" in sys.argv:
-        print(f"Moses Bikes OK: {len(catalogue())} bikes")
+        print(f"Moses Bike OK: {len(catalogue())} bikes")
     else:
-        print("Open http://localhost:8000  (Ctrl+C to stop)")
-        HTTPServer(("127.0.0.1", 8000), Handler).serve_forever()
+        host = os.environ.get("HOST", "127.0.0.1")
+        print(f"Serving on {host}:8000  (Ctrl+C to stop)")
+        HTTPServer((host, 8000), Handler).serve_forever()
