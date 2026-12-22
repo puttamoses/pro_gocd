@@ -21,6 +21,18 @@ main{max-width:1150px;margin:auto;padding:20px}
 .btn,button{display:inline-block;background:#fff;color:#d9232d;border:1px solid #d9232d;border-radius:6px;padding:10px 18px;font-weight:700;text-decoration:none;cursor:pointer}
 button{background:#d9232d;color:#fff}input,select{padding:11px;margin:4px;border:1px solid #ccd;border-radius:6px;max-width:100%}
 .offer{background:#fff8e6;border:1px solid #f2d27a;border-radius:10px;padding:12px;margin:16px 0}
+/* Christmas theme */
+body{background:#eef6f0}
+nav{background:#b3121f;border-bottom:8px dotted #f2c14e}nav a,nav .logo{color:#fff}nav .logo::before{content:"🎅 "}
+.hero{background:radial-gradient(#fff9 2px,transparent 3px) 0 0/44px 44px,linear-gradient(120deg,#0f5c3f,#9b111e)}
+.hero h1{color:#ffe29a;font-family:Georgia,serif}.hero h1::before,.hero h1::after{content:" 🎄 "}
+h2{color:#0f5c3f}h2::before{content:"❄️ "}
+.card{border-top:6px solid #b3121f}.grid .card:nth-child(even){border-top-color:#0f5c3f}
+.offer{background:#0f5c3f;color:#fff;border:3px dashed #f2c14e}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:9;animation:snow 12s linear infinite;
+background:radial-gradient(#9cc7e8 2px,transparent 3px) 0 0/130px 130px,radial-gradient(#fff 3px,transparent 4px) 40px 60px/190px 190px}
+@keyframes snow{to{background-position:130px 1300px,230px 1960px}}
+@media (prefers-reduced-motion:reduce){body::after{animation:none}}
 </style>"""
 
 def find(value):
@@ -51,7 +63,7 @@ def home(q):
     found = search(q.get("q", ""), q.get("category", ""), q.get("budget", ""))
     cards = "".join(f"<div class=card>{specs(b)}<a class=btn href='/bike?id={b['id']}'>Check offers &amp; EMI</a></div>" for b in found)
     chips = "".join(f"<a href='/?category={c.replace(' ', '+')}'>{c}</a>" for c in brands)
-    return ("<form class=hero><h1>Find the right bike</h1>"
+    return ("<form class=hero><h1>Merry Christmas! Find your ride</h1>"
             f"<input name=q placeholder='Search e.g. TVS Apache RTR 160' value='{escape(q.get('q', ''))}'><br>"
             f"{select('category', cats, q.get('category', ''))}{select('budget', budgets, q.get('budget', ''))}"
             "<button>Search</button></form>"
