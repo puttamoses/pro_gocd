@@ -1,0 +1,64 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Christmas Wishes</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:24px 16px;font-family:system-ui,sans-serif;text-align:center;color:#faf6ee;background:radial-gradient(circle at top,#1d5c46,#08211a 70%)}
+.wheelbox{position:relative;width:min(360px,88vw);aspect-ratio:1;margin:24px auto;container-type:inline-size}
+.wheelbox::before{content:"▼";position:absolute;top:-18px;left:0;right:0;z-index:2;color:#fff;font-size:30px}
+#wheel{position:absolute;inset:0;border-radius:50%;border:8px solid #e8c372;box-shadow:0 0 40px #e8c37266;transition:transform 4s cubic-bezier(.15,.8,.15,1)}
+#wheel span{position:absolute;left:50%;top:50%;width:48%;margin-top:-.6em;transform-origin:0 50%;text-align:right;padding-right:8px;font-size:3.6cqw;font-weight:700;line-height:1.2em}
+.action{background:#b3202f;border:2px solid #e8c372;font-weight:700;margin:6px;padding:14px 32px}button:disabled{opacity:.5}
+.bit{position:fixed;top:-30px;pointer-events:none;animation:fall 3s linear forwards}@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+main{max-width:720px;margin:auto}h1{font:400 clamp(2rem,7vw,3rem) Georgia,serif;color:#e8c372;margin:0}
+.card{background:#faf6ee;color:#10352a;border-radius:24px;padding:26px;margin:22px 0;border-top:8px solid #b3202f;box-shadow:0 20px 50px #0007}
+h2{font:700 1.7rem Georgia,serif;color:#b3202f;margin:0 0 10px}
+#names{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+button{padding:14px;border:1px solid #e8c372;border-radius:30px;background:none;color:#faf6ee;font-size:1rem;cursor:pointer}
+button:hover,button.on{background:#e8c372;color:#10352a;font-weight:700}
+</style>
+<main><h1>🎄 Merry Christmas, Team! 🎄</h1><p>Tap your name for your wish and a joke</p>
+<div class=card aria-live=polite><h2 id=wish>Wishing you joy and peace 🌟</h2><p id=joke>May your holidays be bright and your builds be green.</p></div>
+<button class=action id=spin>🎡 Spin the wheel</button><button class=action id=more>😂 Another joke</button>
+<div class=wheelbox><div id=wheel></div></div><div id=names></div></main>
+<script>
+const team={
+"Moses":"Why did the developer's Christmas lights stop? One bulb threw an exception.",
+"Anand":"What do snowmen eat for breakfast? Frosted flakes.",
+"Annappa":"Why was the Christmas tree bad at knitting? It kept dropping its needles.",
+"Gautam":"What do you call Santa when he stops moving? Santa Pause.",
+"Gopala Krishna":"Why did Santa's pipeline fail? He checked the list twice but never tested it.",
+"Karthik":"What do elves learn at school? The elf-abet.",
+"Naveen":"Why did the turkey join the band? It already had drumsticks.",
+"Manikanta":"What is a reindeer's favourite stage? Deploy, because it loves to ship sleighs.",
+"Prakash":"How does a snowman get around? By icicle.",
+"Prashanth":"Why is Santa good at Git? He knows every branch of the Christmas tree.",
+"Ravi Kumar":"What do you call an elf who sings? A wrapper.",
+"Ravi Teja":"Why did the Christmas cake see a doctor? It felt crumby.",
+"Venkatesh":"What kind of music do elves like? Wrap music.",
+"Vikrant":"Why don't snowmen argue? They just chill.",
+"Vinod":"What did one bauble say to the other? I like hanging with you."};
+const $=id=>document.getElementById(id);
+const extra=["Why was the math book sad at Christmas? Too many problems.",
+"What do you get if you cross a snowman and a dog? Frostbite.",
+"Why did the server catch a cold? Someone left its Windows open.",
+"What do you call a broke Santa? Saint Nickel-less.",
+"Why did the DevOps elf stay calm? He always had a rollback plan.",
+"What is a Christmas tree's favourite candy? Orna-mints."];
+const names=Object.keys(team),seg=360/names.length,pick=a=>a[Math.floor(Math.random()*a.length)];
+const wheel=$('wheel');let turn=0,left=[...names];
+wheel.style.background=`conic-gradient(${names.map((n,i)=>`${['#b3202f','#1f7a55','#c8952f'][i%3]} ${i*seg}deg ${(i+1)*seg}deg`)})`;
+function party(){for(let i=0;i<30;i++){const c=document.createElement('span');c.className='bit';c.textContent=pick(['🎄','⭐','🎁','❄️','🔔']);
+ c.style.left=Math.random()*100+'vw';c.style.animationDelay=Math.random()+'s';document.body.append(c);setTimeout(()=>c.remove(),4200)}}
+function wish(name){document.querySelector('.on')?.classList.remove('on');document.querySelector(`[data-n="${name}"]`).classList.add('on');
+ $('wish').textContent=`Merry Christmas, ${name}! 🎅`;$('joke').textContent=team[name]+' 😄';party();scrollTo({top:0,behavior:'smooth'})}
+names.forEach((name,i)=>{
+ const l=document.createElement('span');l.textContent=name;l.style.transform=`rotate(${(i+.5)*seg-90}deg)`;wheel.append(l);
+ const b=document.createElement('button');b.textContent=b.dataset.n=name;b.onclick=()=>wish(name);$('names').append(b);
+});
+$('more').onclick=()=>{$('joke').textContent=pick(extra.filter(j=>!$('joke').textContent.startsWith(j)))+' 😄'};
+$('spin').onclick=()=>{
+ if(!left.length)left=[...names];
+ const name=left.splice(Math.floor(Math.random()*left.length),1)[0];
+ turn+=1800;wheel.style.transform=`rotate(${turn-(names.indexOf(name)+.5)*seg}deg)`;
+ $('spin').disabled=true;$('wish').textContent='Spinning... 🥁';$('joke').textContent='';
+ setTimeout(()=>{$('spin').disabled=false;wish(name)},4100);
+};
+</script>
