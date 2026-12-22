@@ -3,6 +3,8 @@ pipelines:
   christmas-wishes-ci:
     group: testing
     label_template: "${COUNT}"
+    environment_variables:
+      DOCKER_USERNAME: CHANGE_ME   # your Docker Hub username
     materials:
       repo:
         git: https://github.com/puttamoses/pro_gocd.git
@@ -17,12 +19,15 @@ pipelines:
                     arguments: ["-m", "unittest", "-v"]
       - build:
           jobs:
-            package:
+            docker:
               tasks:
                 - exec:
-                    command: sh
-                    arguments: ["build.sh"]
-              artifacts:
-                - build:
-                    source: dist/app.tar.gz
-                    destination: dist
+                    command: bash
+                    arguments:
+                      - -c
+                      - |
+                        set -e
+                        if [ "$DOCKER_USERNAME" = "CHANGE_ME" ]; then echo "Set DOCKER_USERNAME in ci.gocd.yaml"; exit 1; fi
+                        IMAGE="$DOCKER_USERNAME/christmas-wishes:$GO_PIPELINE_LABEL"
+                        docker build -t "$IMAGE" .
+                        docker push "$IMAGE"
