@@ -1,0 +1,41 @@
+format_version: 10
+pipelines:
+  gocd-demo:
+    group: testing
+    label_template: "${COUNT}"
+    materials:
+      repo:
+        git: https://github.com/puttamoses/pro_gocd.git
+        branch: main
+    stages:
+      - test:
+          jobs:
+            unit-test:
+              tasks:
+                - exec:
+                    command: python3
+                    arguments: ["-m", "unittest", "-v"]
+      - build:
+          jobs:
+            package:
+              tasks:
+                - exec:
+                    command: sh
+                    arguments: ["build.sh"]
+              artifacts:
+                - build:
+                    source: dist/app.tar.gz
+                    destination: dist
+      - deploy:
+          approval: manual
+          jobs:
+            deploy-app:
+              tasks:
+                - fetch:
+                    stage: build
+                    job: package
+                    source: dist/app.tar.gz
+                    is_file: true
+                - exec:
+                    command: sh
+                    arguments: ["deploy.sh"]
