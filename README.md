@@ -1,11 +1,8 @@
-# GoCD demo
+# Moses Bikes
 
-CI only: test -> build. Agents need Linux, git, python3 and tar.
+50 sample bikes with specs, offers and billing. Python 3 only, no extra libraries.
 
-1. Push this folder to a Git repo (branch `main`) and set its URL in `demo.gocd.yaml`.
-2. In GoCD: Admin > Config Repositories > Add. Choose the YAML plugin, enter the repo URL,
-   and allow the rule for pipeline group `testing` (type Pipeline Group, resource `testing`).
-3. Enable an agent on the Agents page.
-4. Open the dashboard, unpause `gocd-demo` if paused, and trigger it.
+Run: `python3 app.py`, then open http://localhost:8000
+Test: `python3 -m unittest -v`
 
-Try this: change the expected value in `test_app.py` to 6, push, and watch the test stage fail.
+CI (GoCD): test -> build. Prices, specs and offers are made-up sample data.

@@ -1,5 +1,93 @@
-def add(a, b):
-    return a + b
+import sys
+from html import escape
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from urllib.parse import parse_qs, urlparse
+from bikes import catalogue
+from billing import OFFERS, bill
+
+STYLE = ("<style>body{font-family:sans-serif;margin:0;background:#f3f4f6;color:#111}"
+         "header{background:#c62828;padding:14px}header a{color:#fff;margin-right:16px;text-decoration:none}"
+         "main{padding:14px}.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}"
+         ".card{background:#fff;border-radius:8px;padding:14px;margin-bottom:12px}"
+         "input,select,button{padding:8px;margin:4px 4px 4px 0}button{background:#c62828;color:#fff;border:0}</style>")
+
+def find(value):
+    return next((b for b in catalogue() if str(b["id"]) == str(value)), None)
+
+def search(text="", category="", budget=""):
+    limit = int(budget) if budget.isdigit() else 10**9
+    return [b for b in catalogue() if text.lower() in b["name"].lower()
+            and category in ("", b["category"]) and b["price"] <= limit]
+
+def emi(amount, months=36, rate=10.0):
+    r = rate / 1200
+    return round(amount * r / (1 - (1 + r) ** -months), 2)
+
+def select(name, items, chosen=""):
+    opts = "".join(f"<option value='{v}'{' selected' if str(v) == chosen else ''}>{t}</option>" for v, t in items)
+    return f"<select name={name}>{opts}</select>"
+
+def specs(b):
+    return (f"<h3>{b['name']}</h3><b>₹{b['price']:,}</b><p>{b['engine']}<br>{b['mileage']}<br>{b['brakes']}</p>")
+
+def home(q):
+    cats = [("", "All types")] + [(c, c) for c in dict.fromkeys(b["category"] for b in catalogue())]
+    budgets = [("", "Any budget")] + [(n, f"Under ₹{n:,}") for n in (100000, 200000, 300000)]
+    found = search(q.get("q", ""), q.get("category", ""), q.get("budget", ""))
+    cards = "".join(f"<div class=card>{specs(b)}<a href='/bike?id={b['id']}'>View, EMI &amp; bill</a></div>" for b in found)
+    return (f"<form class=card><input name=q placeholder='Search bike' value='{escape(q.get('q', ''))}'>"
+            f"{select('category', cats, q.get('category', ''))}{select('budget', budgets, q.get('budget', ''))}"
+            f"<button>Search</button></form><p>{len(found)} bikes</p><div class=grid>{cards}</div>")
+
+def detail(q):
+    bike = find(q.get("id"))
+    if not bike:
+        return "<div class=card>Bike not found</div>"
+    try:
+        qty, code = int(q.get("qty", 1)), q.get("code", "")
+        down, months = float(q.get("down", 20000)), int(q.get("months", 36))
+        b = bill(bike["id"], qty, code)
+        if not (0 <= down < b["total"] and 6 <= months <= 60):
+            raise ValueError("Check down payment and months (6 to 60)")
+        result = (f"Subtotal: ₹{b['subtotal']:,.2f}<br>Discount: ₹{b['discount']:,.2f}<br>"
+                  f"GST {b['gst_percent']}%: ₹{b['gst']:,.2f}<br><b>Total: ₹{b['total']:,.2f}</b>"
+                  f"<p>EMI: ₹{emi(b['total'] - down, months):,.2f} x {months} months at 10% a year</p>")
+    except ValueError as e:
+        result = escape(str(e))
+    offers = [(c, d[0]) for c, d in OFFERS.items()]
+    return (f"<div class=card>{specs(bike)}</div><form class=card action=/bike><input type=hidden name=id value={bike['id']}>"
+            f"Quantity <input name=qty type=number min=1 max=100 value='{escape(q.get('qty', '1'))}'><br>"
+            f"Offer {select('code', offers, q.get('code', ''))}<br>"
+            f"Down payment <input name=down type=number value='{escape(q.get('down', '20000'))}'><br>"
+            f"Months <input name=months type=number value='{escape(q.get('months', '36'))}'><br>"
+            f"<button>Calculate</button></form><div class=card>{result}</div>")
+
+def compare(q):
+    items = [(b["id"], b["name"]) for b in catalogue()]
+    a, b = q.get("a", "1"), q.get("b", "11")
+    cards = "".join(f"<div class=card>{specs(x)}</div>" for x in (find(a), find(b)) if x)
+    return (f"<form class=card action=/compare>{select('a', items, a)}{select('b', items, b)}"
+            f"<button>Compare</button></form><div class=grid>{cards}</div>")
+
+def page(query="", path="/"):
+    q = {k: v[0] for k, v in parse_qs(query).items()}
+    body = {"/bike": detail, "/compare": compare}.get(path, home)(q)
+    return ("<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width'>"
+            f"<title>Moses Bikes</title>{STYLE}<header><a href=/><b>Moses Bikes</b></a>"
+            f"<a href=/compare>Compare</a></header><main>{body}</main>")
+
+class Handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        url = urlparse(self.path)
+        body = page(url.query, url.path).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.end_headers()
+        self.wfile.write(body)
 
 if __name__ == "__main__":
-    print("GoCD demo app: 2 + 3 =", add(2, 3))
+    if "--check" in sys.argv:
+        print(f"Moses Bikes OK: {len(catalogue())} bikes")
+    else:
+        print("Open http://localhost:8000  (Ctrl+C to stop)")
+        HTTPServer(("127.0.0.1", 8000), Handler).serve_forever()

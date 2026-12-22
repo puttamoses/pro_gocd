@@ -1,9 +1,33 @@
 import unittest
-from app import add
+from app import page, search, emi
+from bikes import catalogue
+from billing import bill
 
-class AddTest(unittest.TestCase):
-    def test_add(self):
-        self.assertEqual(add(2, 3), 5)
+class BikeTest(unittest.TestCase):
+    def test_fifty_unique_bikes(self):
+        self.assertEqual(len({b["name"] for b in catalogue()}), 50)
+
+    def test_bill_with_offer(self):
+        b = bill(1, 1, "fest10")
+        self.assertEqual((b["discount"], b["gst"], b["total"]), (6800, 11016, 72216))
+
+    def test_fleet_needs_three(self):
+        with self.assertRaises(ValueError):
+            bill(1, 2, "FLEET15")
+
+    def test_bad_input(self):
+        for args in [(99,), (1, 0), (1, 1, "XYZ")]:
+            with self.assertRaises(ValueError):
+                bill(*args)
+
+    def test_page(self):
+        self.assertIn("Total:", page("id=1", "/bike"))
+        self.assertIn("Moses Falcon", page("a=1&b=11", "/compare"))
+
+    def test_search_and_emi(self):
+        self.assertEqual(len(search(category="Sports")), 10)
+        self.assertTrue(all(b["price"] <= 100000 for b in search(budget="100000")))
+        self.assertAlmostEqual(emi(100000, 12, 12), 8884.88)
 
 if __name__ == "__main__":
     unittest.main()
