@@ -1,4 +1,4 @@
-# Christmas Quiz
+# Santa Spin
 
 Python 3 web app. Test: `python3 -m unittest` | Run: `python3 app.py` (port 8000)
 

@@ -1,23 +1,30 @@
-<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Christmas Quiz</title>
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Santa Spin</title>
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;font-family:system-ui,sans-serif;color:#faf6ee;background:radial-gradient(circle at top,#1d5c46,#08211a 70%)}
-main{width:min(560px,100%);text-align:center}h1{font:400 2.4rem Georgia,serif;color:#e8c372;margin:0}
-.card{background:#faf6ee;color:#10352a;border-radius:24px;padding:28px;margin:20px 0;border-top:8px solid #b3202f;box-shadow:0 20px 50px #0007;animation:in .5s}
-@keyframes in{from{transform:rotateY(90deg)}}
-.icon{font-size:3.5rem}button{display:block;width:100%;margin:10px 0;padding:14px;font-size:1rem;border-radius:30px;border:2px solid #10352a;background:none;color:#10352a;cursor:pointer}
-button:hover:enabled{background:#10352a;color:#fff}.right{background:#1f8a5b!important;color:#fff}.wrong{background:#b3202f!important;color:#fff}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;font-family:system-ui,sans-serif;text-align:center;color:#faf6ee;background:radial-gradient(circle at top,#1d5c46,#08211a 70%)}
+main{width:min(600px,100%)}h1{font:400 2.6rem Georgia,serif;color:#e8c372;margin:0}
+.card{background:#faf6ee;color:#10352a;border-radius:24px;padding:28px;margin:18px 0;border-top:8px solid #b3202f;box-shadow:0 20px 50px #0007}
+#name{font:700 2rem Georgia,serif;color:#b3202f;min-height:2.6rem}
+textarea{width:100%;height:130px;border-radius:16px;padding:12px;font:inherit}
+button{margin:6px;padding:14px 28px;border:0;border-radius:30px;background:#e8c372;color:#10352a;font-weight:700;font-size:1rem;cursor:pointer}button:disabled{opacity:.5}
 </style>
-<main><h1>🎄 Christmas Quiz</h1><p id=days></p><div id=box></div></main>
+<main><h1>🎅 Santa Spin</h1><p>One spin, one teammate, one challenge</p>
+<div class=card><div id=name>Ready?</div><p id=task>Add your team below, then spin.</p></div>
+<button id=spin>Spin</button><button id=reset>New round</button>
+<p><textarea id=team placeholder="One name per line"></textarea></p><p id=left></p></main>
 <script>
-const box=document.getElementById('box');let q=[],i=0,score=0;
-const now=new Date(),x=new Date(now.getFullYear(),11,25);if(now>x&&now.getDate()!==25)x.setFullYear(x.getFullYear()+1);
-const d=Math.max(0,Math.ceil((x-now)/864e5));document.getElementById('days').textContent=d?d+' days to Christmas':'Merry Christmas!';
-function show(){
- if(i===q.length){box.innerHTML=`<div class=card><div class=icon>🎅</div><h2>You scored ${score} of ${q.length}</h2><button onclick="i=score=0;show()">Play again</button></div>`;return}
- const [icon,text,opts,ans]=q[i];
- box.innerHTML=`<div class=card><small>Card ${i+1} of ${q.length}</small><div class=icon>${icon}</div><h2>${text}</h2>${opts.map(o=>`<button>${o}</button>`).join('')}</div>`;
- const b=box.querySelectorAll('button');
- b.forEach((el,n)=>el.onclick=()=>{b.forEach(e=>e.disabled=true);if(n===ans)score++;else el.className='wrong';b[ans].className='right';setTimeout(()=>{i++;show()},1200)});
-}
-fetch('/questions').then(r=>r.json()).then(j=>{q=j;show()}).catch(()=>box.textContent='Could not load questions. Refresh to retry.');
+const $=id=>document.getElementById(id);
+const tasks=['Sing one line of a carol 🎶','Share your best Christmas memory 🎄','Give a teammate a genuine compliment 🎁','Do your best Santa laugh 🎅','Act like a reindeer for 10 seconds 🦌','Tell a clean joke 😄','Name 5 Christmas things in 10 seconds ⏱️','Thank someone who helped you this year ⭐'];
+let done=[];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const names=()=>[...new Set($('team').value.split('\n').map(n=>n.trim()).filter(Boolean))];
+try{$('team').value=localStorage.getItem('team')||''}catch(e){}
+$('team').oninput=()=>{try{localStorage.setItem('team',$('team').value)}catch(e){}};
+$('reset').onclick=()=>{done=[];$('name').textContent='Ready?';$('task').textContent='New round. Spin!';$('left').textContent=''};
+$('spin').onclick=()=>{
+ const left=names().filter(n=>!done.includes(n));
+ if(!left.length){$('task').textContent=names().length?'Everyone had a turn. Start a new round.':'Add at least one name.';return}
+ $('spin').disabled=$('reset').disabled=true;$('task').textContent='Spinning...';let t=0;
+ const timer=setInterval(()=>{$('name').textContent=pick(left);if(++t>20){clearInterval(timer);const who=pick(left);done.push(who);
+  $('name').textContent=who;$('task').textContent=pick(tasks);$('left').textContent=(left.length-1)+' still to go';$('spin').disabled=$('reset').disabled=false}},90);
+};
 </script>

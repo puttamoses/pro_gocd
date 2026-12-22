@@ -3,7 +3,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 ROOT = Path(__file__).parent
-ROUTES = {"/": ("index.html", "text/html"), "/questions": ("questions.json", "application/json")}
+ROUTES = {"/": ("index.html", "text/html")}
 
 def respond(path):
     path = path.split("?")[0]
