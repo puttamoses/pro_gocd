@@ -24,6 +24,10 @@ class BikeTest(unittest.TestCase):
         self.assertIn("Total:", page("id=1", "/bike"))
         self.assertIn("Moses Falcon", page("a=1&b=11", "/compare"))
 
+    def test_non_numeric_input(self):
+        self.assertIn("50 bikes", page("budget=%C2%B2"))
+        self.assertIn("Enter numbers", page("id=1&qty=abc", "/bike"))
+
     def test_search_and_emi(self):
         self.assertEqual(len(search(category="Sports")), 10)
         self.assertTrue(all(b["price"] <= 100000 for b in search(budget="100000")))

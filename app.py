@@ -15,7 +15,7 @@ def find(value):
     return next((b for b in catalogue() if str(b["id"]) == str(value)), None)
 
 def search(text="", category="", budget=""):
-    limit = int(budget) if budget.isdigit() else 10**9
+    limit = int(budget) if budget.isdecimal() else 10**9
     return [b for b in catalogue() if text.lower() in b["name"].lower()
             and category in ("", b["category"]) and b["price"] <= limit]
 
@@ -44,8 +44,11 @@ def detail(q):
     if not bike:
         return "<div class=card>Bike not found</div>"
     try:
-        qty, code = int(q.get("qty", 1)), q.get("code", "")
-        down, months = float(q.get("down", 20000)), int(q.get("months", 36))
+        try:
+            qty, code = int(q.get("qty", 1)), q.get("code", "")
+            down, months = float(q.get("down", 20000)), int(q.get("months", 36))
+        except ValueError:
+            raise ValueError("Enter numbers for quantity, down payment and months")
         b = bill(bike["id"], qty, code)
         if not (0 <= down < b["total"] and 6 <= months <= 60):
             raise ValueError("Check down payment and months (6 to 60)")
